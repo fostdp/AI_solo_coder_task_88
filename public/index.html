@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>颜色识别挑战 - Stroop效应训练</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div id="start-screen" class="screen active">
+            <h1 class="title">🎨 颜色识别挑战</h1>
+            <p class="subtitle">Stroop效应训练 - 挑战你的反应速度！</p>
+            
+            <div class="rules">
+                <h3>📋 什么是Stroop效应？</h3>
+                <p style="color: #f0f0f0; margin-bottom: 15px; line-height: 1.6;">
+                    Stroop效应是指当词语的颜色与其含义不一致时，会干扰我们的反应速度。
+                    比如"红色"二字用蓝色显示，你需要判断的是<font color="#4444FF">显示颜色</font>而非文字含义！
+                </p>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="player-name" placeholder="输入你的名字" maxlength="20">
+            </div>
+
+            <h3 style="color: #fff; margin: 25px 0 15px; text-align: center;">🎮 选择模式</h3>
+            
+            <div class="mode-selector">
+                <div class="mode-card selected" data-mode="practice">
+                    <div class="mode-icon">📝</div>
+                    <div class="mode-info">
+                        <h4>练习模式</h4>
+                        <p>20题一组，每题2秒<br>记录Stroop数据，分析你的弱项</p>
+                    </div>
+                    <div class="mode-check">✓</div>
+                </div>
+                
+                <div class="mode-card" data-mode="challenge">
+                    <div class="mode-icon">⚡</div>
+                    <div class="mode-info">
+                        <h4>挑战模式</h4>
+                        <p>一错即止，挑战极限<br>错一题游戏直接结束，看你能撑几题</p>
+                    </div>
+                    <div class="mode-check">✓</div>
+                </div>
+                
+                <div class="mode-card" data-mode="voice">
+                    <div class="mode-icon">🎤</div>
+                    <div class="mode-info">
+                        <h4>语音模式</h4>
+                        <p>听语音，判颜色<br>关闭视觉提示，纯听觉挑战（需浏览器支持）</p>
+                    </div>
+                    <div class="mode-check">✓</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="start-btn" class="btn btn-primary">🚀 开始游戏</button>
+                <button id="leaderboard-btn" class="btn btn-secondary">🏆 排行榜</button>
+            </div>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div class="score-display">
+                    <span class="label">得分</span>
+                    <span id="current-score" class="value">0</span>
+                </div>
+                <div class="progress-display">
+                    <span class="label">题目</span>
+                    <span id="question-count" class="value">1/20</span>
+                </div>
+                <div class="timer-display">
+                    <span class="label">时间</span>
+                    <span id="timer" class="value">2.0</span>
+                </div>
+            </div>
+            
+            <div class="timer-bar-container">
+                <div id="timer-bar" class="timer-bar"></div>
+            </div>
+
+            <div class="question-area">
+                <div id="voice-hint" class="voice-hint" style="display: none;">
+                    <div class="voice-wave">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <p>正在播放语音...</p>
+                </div>
+                <div id="color-word" class="color-word"></div>
+            </div>
+
+            <div class="options-container">
+                <div id="options" class="options"></div>
+            </div>
+
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h2 class="result-title">🎉 游戏结束！</h2>
+            
+            <div class="result-stats">
+                <div class="stat-card">
+                    <span class="stat-label">最终得分</span>
+                    <span id="final-score" class="stat-value score-value">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">答对题数</span>
+                    <span id="final-correct" class="stat-value correct-value">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">答错题数</span>
+                    <span id="final-wrong" class="stat-value wrong-value">0</span>
+                </div>
+            </div>
+
+            <div class="stroop-analysis">
+                <h3 class="analysis-title">📊 Stroop效应数据分析</h3>
+                
+                <div class="analysis-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">平均反应时间</span>
+                        <span id="avg-reaction-time" class="summary-value">0ms</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">正确率</span>
+                        <span id="accuracy-rate" class="summary-value">0%</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">最快反应</span>
+                        <span id="fastest-reaction" class="summary-value">0ms</span>
+                    </div>
+                </div>
+
+                <div class="slowest-analysis">
+                    <h4>🐢 最慢反应组合</h4>
+                    <div id="slowest-combo" class="combo-display">
+                        <span class="combo-text">文字: <span id="slow-word">-</span></span>
+                        <span class="combo-arrow">→</span>
+                        <span class="combo-text">颜色: <span id="slow-color">-</span></span>
+                        <span class="combo-time">(<span id="slow-time">0</span>ms)</span>
+                    </div>
+                </div>
+
+                <div class="heatmap-section">
+                    <h4>🔥 颜色组合正确率热力图</h4>
+                    <div class="heatmap-container">
+                        <div class="heatmap-legend">
+                            <span>文字↓ 颜色→</span>
+                        </div>
+                        <div id="heatmap" class="heatmap"></div>
+                    </div>
+                    <div class="heatmap-scale">
+                        <span class="scale-low">低</span>
+                        <div class="scale-gradient"></div>
+                        <span class="scale-high">高</span>
+                        <span class="scale-label">正确率</span>
+                    </div>
+                </div>
+
+                <div class="color-stats">
+                    <h4>🎨 各颜色表现</h4>
+                    <div id="color-stats-list" class="color-stats-list"></div>
+                </div>
+            </div>
+
+            <div class="result-buttons">
+                <button id="save-score-btn" class="btn btn-primary">💾 保存分数</button>
+                <button id="play-again-btn" class="btn btn-secondary">🔄 再玩一次</button>
+                <button id="back-to-start-btn" class="btn btn-secondary">🏠 返回主页</button>
+            </div>
+        </div>
+
+        <div id="leaderboard-screen" class="screen">
+            <h2 class="leaderboard-title">🏆 排行榜</h2>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+            <button id="back-from-leaderboard-btn" class="btn btn-secondary">🏠 返回主页</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
